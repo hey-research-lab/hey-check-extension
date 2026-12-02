@@ -1,0 +1,97 @@
+// Loads the built Chrome extension (dist/chrome) into Chromium and opens stand-in pages served at the real sites'
+// URLs (Playwright answers those requests locally; the real sites are never fetched). The extension's own requests go
+// to heyresearch.xyz for real, so this checks the whole path against HEY's live API. Run `pnpm build` first.
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { chromium } from 'playwright';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const extension = join(root, 'dist/chrome');
+const profile = mkdtempSync(join(tmpdir(), 'hey-xray-e2e-'));
+
+const GLOAM = '0xdcd885f5c60b3ad49f6d58718696417314e8724d';
+const HEY = '0xb33eb16782776b4d738c0fd643577cb0284db610';
+const UNKNOWN = '0x1111111111111111111111111111111111111111';
+const USDC_BASE = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+const V4_POOL = '0xeac09fc12a4328f4232a3376226e8d4407b7080e21c7f9dd1a01a9a65488b548';
+
+const html = (head, body = '') => `<!doctype html><html><head><meta charset="utf-8"><title>stand-in</title>${head}</head><body style="background:#0b0e11;color:#eee;min-height:100vh">${body}</body></html>`;
+
+const PAGES = {
+  [`https://dexscreener.com/robinhood/${V4_POOL}`]: html(`<meta property="og:image" content="https://cdn.dexscreener.com/token-images/og/robinhood/${GLOAM}?timestamp=1">`),
+  [`https://ponsfamily.com/launchpad/${HEY}`]: html(''),
+  [`https://robinhoodchain.blockscout.com/address/${UNKNOWN}`]: html('', '<p>an account page</p>'),
+  [`https://robinhoodchain.blockscout.com/token/${UNKNOWN}`]: html(''),
+  [`https://base.blockscout.com/token/${USDC_BASE}`]: html(''),
+};
+
+const context = await chromium.launchPersistentContext(profile, {
+  channel: 'chromium',
+  headless: true,
+  args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+});
+
+const asked = [];
+context.on('request', (request) => {
+  if (request.url().startsWith('https://heyresearch.xyz/')) asked.push({ url: request.url(), headers: request.headers() });
+});
+for (const url of Object.keys(PAGES)) {
+  await context.route(url, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: PAGES[url] }));
+}
+
+async function cardText(url, { expectCard = true } = {}) {
+  const page = await context.newPage();
+  await page.goto(url);
+  const card = page.locator('hey-xray-card');
+  if (!expectCard) {
+    await page.waitForTimeout(2500);
+    assert.equal(await card.count(), 0, `no card expected on ${url}`);
+    await page.close();
+    return '';
+  }
+  await page.waitForFunction(() => {
+    const host = document.querySelector('hey-xray-card');
+    const body = host?.shadowRoot?.querySelector('.body');
+    return body && body.getAttribute('aria-busy') === 'false';
+  }, undefined, { timeout: 20_000 });
+  const text = await page.locator('hey-xray-card .card').innerText();
+  await page.close();
+  return text;
+}
+
+try {
+  const dex = await cardText(`https://dexscreener.com/robinhood/${V4_POOL}`);
+  console.log(`DEX Screener (Gloam):\n${dex}\n`);
+  assert.match(dex, /Gloam/);
+  assert.match(dex, /Open on HEY/);
+
+  const pons = await cardText(`https://ponsfamily.com/launchpad/${HEY}`);
+  console.log(`Pons (HEY):\n${pons}\n`);
+  assert.match(pons, /HEY Research Lab/);
+
+  await cardText(`https://robinhoodchain.blockscout.com/address/${UNKNOWN}`, { expectCard: false });
+  assert.ok(!asked.some((call) => call.url.includes(UNKNOWN)), 'an account page sent its address to HEY');
+
+  const unknown = await cardText(`https://robinhoodchain.blockscout.com/token/${UNKNOWN}`);
+  console.log(`Blockscout (unknown):\n${unknown}\n`);
+  assert.match(unknown, /HEY has no page for this token/);
+
+  const base = await cardText(`https://base.blockscout.com/token/${USDC_BASE}`);
+  console.log(`Base Blockscout (USDC):\n${base}\n`);
+  assert.match(base, /issued by Circle/);
+
+  for (const call of asked) {
+    assert.equal(call.headers['x-hey-integration'], 'hey-xray/1.0', call.url);
+    assert.equal(call.headers['cookie'], undefined, call.url);
+    assert.equal(call.headers['referer'], undefined, call.url);
+  }
+  console.log(`${asked.length} requests to heyresearch.xyz, each with only chain and token: ${asked.map((c) => new URL(c.url).pathname + new URL(c.url).search).join(', ')}`);
+  console.log('e2e: ok');
+} finally {
+  await context.close();
+  rmSync(profile, { recursive: true, force: true });
+}

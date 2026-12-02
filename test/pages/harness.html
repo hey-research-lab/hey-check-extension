@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HEY X-Ray test page</title>
+    <style>
+      :root { color-scheme: light; --bg: #f5f6f8; --panel: #ffffff; --line: #e1e4e8; --block: #eceef1; --ink: #0b0e11; --muted: #59616c; }
+      :root[data-theme='dark'] { color-scheme: dark; --bg: #0b0e11; --panel: #14181d; --line: #272d35; --block: #1b2026; --ink: #eef1f4; --muted: #939ca8; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; }
+      .page { padding: 20px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 300px; max-width: 1280px; }
+      .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+      .logo { width: 36px; height: 36px; border-radius: 50%; background: var(--block); }
+      .name { font-weight: 700; font-size: 18px; }
+      .note { margin-left: auto; color: var(--muted); font-size: 12px; }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+      .chart { height: 420px; background: repeating-linear-gradient(0deg, transparent 0 59px, var(--line) 59px 60px), var(--panel); }
+      .bar { height: 12px; border-radius: 6px; background: var(--block); margin-bottom: 14px; }
+      .bar.w60 { width: 60%; } .bar.w80 { width: 80%; } .bar.w40 { width: 40%; }
+      .chart { display: grid; place-items: center; }
+      .caption { max-width: 560px; padding: 24px 28px; text-align: left; background: var(--panel); }
+      .caption strong { display: block; font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; }
+      .caption span { display: block; margin-top: 10px; font-size: 17px; color: var(--muted); }
+      #gallery { display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; align-items: flex-start; }
+      #gallery figure { margin: 0; width: 320px; }
+      #gallery figcaption { font: 12px ui-monospace, monospace; color: var(--muted); margin-bottom: 6px; }
+      @media (max-width: 720px) { .page { grid-template-columns: 1fr; } .side { display: none; } .chart { height: 320px; } }
+    </style>
+  </head>
+  <body>
+    <main id="page" class="page">
+      <div class="top"><span class="logo"></span><span class="name">Example token page</span><span class="note">Illustration, not a real site</span></div>
+      <section class="panel chart" aria-label="Chart area"><div id="caption" class="caption" hidden></div></section>
+      <aside class="panel side"><div class="bar w60"></div><div class="bar w80"></div><div class="bar w40"></div><div class="bar w80"></div><div class="bar w60"></div></aside>
+    </main>
+    <div id="gallery"></div>
+    <script>
+      const query = new URLSearchParams(location.search);
+      if (query.get('mode') === 'gallery') document.getElementById('page').remove();
+      const caption = query.get('caption');
+      if (caption) {
+        const [head, sub] = caption.split('|');
+        const node = document.getElementById('caption');
+        const strong = document.createElement('strong');
+        strong.textContent = head;
+        node.append(strong);
+        if (sub) { const span = document.createElement('span'); span.textContent = sub; node.append(span); }
+        node.hidden = false;
+      }
+    </script>
+    <script src="../out/harness.js"></script>
+  </body>
+</html>

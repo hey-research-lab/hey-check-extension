@@ -1,0 +1,29 @@
+{
+  "name": "hey-xray",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HEY X-Ray: see who's building behind any token. A browser extension that shows HEY Research Lab's builder record on token pages.",
+  "license": "MIT",
+  "author": "HEY Research Lab",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs --package",
+    "icons": "sh scripts/icons.sh",
+    "screenshots": "node scripts/screenshots.mjs",
+    "e2e": "node scripts/e2e-extension.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm package"
+  },
+  "packageManager": "pnpm@9.15.1",
+  "devDependencies": {
+    "@types/node": "22",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  }
+}
