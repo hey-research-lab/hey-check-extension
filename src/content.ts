@@ -1,7 +1,7 @@
 import { CheckCard } from './card.ts';
 import { extensionApi } from './ext.ts';
 import { isToggleMessage, type LookupMessage, type LookupReply } from './messages.ts';
-import { cardRect, choosePlacement, isOverlayRect, type Placement, type Rect } from './placement.ts';
+import { cardRect, choosePlacement, isOverlayRect, mainColumnLeft, type Placement, type PlacementOptions, type Rect } from './placement.ts';
 import { detectTarget, embeddedPairsIn, targetKey, type PageSignals, type Target } from './sites.ts';
 import { cardView, loadingView } from './view.ts';
 
@@ -142,8 +142,23 @@ function probeWith(rect: Rect, controls: boolean): Rect[] {
   return [...hits.values()];
 }
 
+/** The page's main content column, read under the middle of the screen (the card's own host is skipped). */
+function columnOptions(): PlacementOptions {
+  const view = viewport();
+  const host = card?.host;
+  const boxes: Rect[] = [];
+  for (const el of document.elementsFromPoint(view.width / 2, view.height * 0.6)) {
+    if (host && (el === host || host.contains(el))) continue;
+    for (let node: Element | null = el, depth = 0; node && node !== document.documentElement && depth < 24; node = node.parentElement, depth += 1) {
+      boxes.push(toRect(node.getBoundingClientRect()));
+    }
+    break;
+  }
+  return { columnLeft: mainColumnLeft(boxes, view) };
+}
+
 /** The spot chosen for this card, kept while no fixed control or iframe arrives on it (scrolling content never moves it). */
-let held: { placement: Placement; minimised: boolean; width: number; height: number } | null = null;
+let held: { placement: Placement; options: PlacementOptions; minimised: boolean; width: number; height: number } | null = null;
 
 function place(): void {
   if (!card || !card.host.isConnected) return;
@@ -154,20 +169,21 @@ function place(): void {
     held.minimised === card.isMinimised &&
     Math.abs(held.width - size.width) < 2 &&
     Math.abs(held.height - size.height) < 2 &&
-    probeWith(cardRect(view, size, held.placement.side, held.placement.bottom), false).length === 0
+    probeWith(cardRect(view, size, held.placement.side, held.placement.bottom, held.options), false).length === 0
   ) {
     card.place(held.placement);
     return;
   }
   const full = (rect: Rect) => probeWith(rect, true);
-  let placement = choosePlacement(view, size, full);
+  const options = columnOptions();
+  let placement = choosePlacement(view, size, full, options);
   if (placement.covers && !card.isMinimised && !openedByReader) {
     card.setMinimised(true);
-    placement = choosePlacement(view, card.size(), full);
+    placement = choosePlacement(view, card.size(), full, options);
   }
   card.place(placement);
   const now = card.size();
-  held = { placement, minimised: card.isMinimised, width: now.width, height: now.height };
+  held = { placement, options, minimised: card.isMinimised, width: now.width, height: now.height };
 }
 
 /** DEX Screener's embedded pair data, read once per address of the page (the scripts are large). */

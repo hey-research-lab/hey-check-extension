@@ -117,14 +117,14 @@ export class CheckCard {
   place(placement: Placement): void {
     const style = this.wrap.style;
     style.bottom = `${placement.bottom}px`;
-    if (placement.side === 'left') {
-      style.left = '16px';
-      style.right = 'auto';
-    } else {
+    if (placement.side === 'right' || placement.side === 'full') {
       style.removeProperty('left');
       style.removeProperty('right');
+    } else {
+      style.left = `${Math.max(0, Math.round(placement.left))}px`;
+      style.right = 'auto';
     }
-    this.wrap.dataset['side'] = placement.side;
+    this.wrap.dataset['side'] = placement.side === 'right' || placement.side === 'full' ? placement.side : 'left';
   }
 
   restore(): void {

@@ -1,6 +1,6 @@
 {
   "name": "hey-check-extension",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "HEY Check: see who's building behind any token. A browser extension that shows HEY Research Lab's builder record on token pages.",
   "license": "MIT",

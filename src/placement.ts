@@ -1,20 +1,30 @@
 /**
- * Where the card sits, so it never covers the page's own controls: a cookie banner, a chat bubble, a "verify you are
- * human" check, a toast. Pure: the content script supplies a probe that reports which of the page's own fixed or
- * sticky elements and iframes a rectangle would cover, and this picks the first spot that covers none.
+ * Where the card sits, so it never covers the page's own controls: buttons and fields, a cookie banner, a chat
+ * bubble, a "verify you are human" check. Pure: the content script supplies a probe that reports which of the page's
+ * controls a rectangle would cover, and this picks the first spot that covers none.
  *
- * Order: bottom right, bottom left, then each side lifted just above what sits in its corner. When every spot covers
- * something, the card starts as its small pill in the spot that covers least, and the reader opens it when they want.
+ * Spots, in order: the bottom-right corner, the bottom-left corner, the bottom-left of the page's main column (the
+ * widest content column, when it does not start at the screen's edge), the bottom centre; then each of them lifted
+ * just above what sits under it. With no free spot it answers the bottom centre and says it covers something: the
+ * content script then shows the small pill, placed by the same rules.
  */
 
 export type Rect = { left: number; top: number; width: number; height: number };
 
 export type Viewport = { width: number; height: number };
 
-export type Placement = { side: 'right' | 'left' | 'full'; bottom: number; covers: boolean };
+export type Side = 'right' | 'left' | 'column' | 'centre' | 'full';
+
+/** `left` is the card's left edge on screen (for `right` too, so a caller can draw it anywhere). */
+export type Placement = { side: Side; left: number; bottom: number; covers: boolean };
 
 /** The page's own controls a rectangle would cover. */
 export type Probe = (rect: Rect) => Rect[];
+
+export type PlacementOptions = {
+  /** The left edge of the page's main content column, when the content script found one. */
+  columnLeft?: number | null;
+};
 
 const EDGE = 16;
 const NARROW_EDGE = 8;
@@ -22,13 +32,31 @@ const GAP = 12;
 /** At or below this width the card spans the screen (see styles.ts). */
 export const NARROW_MAX = 480;
 
-export function cardRect(viewport: Viewport, size: { width: number; height: number }, side: Placement['side'], bottom: number): Rect {
-  if (side === 'full') {
-    const width = viewport.width - 2 * NARROW_EDGE;
-    return { left: NARROW_EDGE, top: viewport.height - bottom - size.height, width, height: size.height };
+/** The left edge of a spot, or null when the spot does not exist on this screen. */
+function leftOf(viewport: Viewport, width: number, side: Side, options: PlacementOptions): number | null {
+  switch (side) {
+    case 'full':
+      return NARROW_EDGE;
+    case 'right':
+      return viewport.width - EDGE - width;
+    case 'left':
+      return EDGE;
+    case 'centre':
+      return Math.round((viewport.width - width) / 2);
+    case 'column': {
+      const column = options.columnLeft;
+      if (typeof column !== 'number' || !Number.isFinite(column)) return null;
+      const left = Math.round(column + EDGE);
+      // A column at the screen's edge is the left corner, and one too far right leaves no room.
+      if (left <= EDGE * 2 || left + width > viewport.width - EDGE) return null;
+      return left;
+    }
   }
-  const width = Math.min(size.width, viewport.width - 2 * EDGE);
-  const left = side === 'right' ? viewport.width - EDGE - width : EDGE;
+}
+
+export function cardRect(viewport: Viewport, size: { width: number; height: number }, side: Side, bottom: number, options: PlacementOptions = {}): Rect {
+  const width = side === 'full' ? viewport.width - 2 * NARROW_EDGE : Math.min(size.width, viewport.width - 2 * EDGE);
+  const left = leftOf(viewport, width, side, options) ?? EDGE;
   return { left, top: viewport.height - bottom - size.height, width, height: size.height };
 }
 
@@ -40,40 +68,51 @@ function overlap(a: Rect, b: Rect): number {
   return width > 0 && height > 0 ? width * height : 0;
 }
 
-export function choosePlacement(viewport: Viewport, size: { width: number; height: number }, probe: Probe): Placement {
+export function choosePlacement(viewport: Viewport, size: { width: number; height: number }, probe: Probe, options: PlacementOptions = {}): Placement {
   const narrow = viewport.width <= NARROW_MAX;
-  const sides: Placement['side'][] = narrow ? ['full'] : ['right', 'left'];
+  const width = Math.min(size.width, viewport.width - 2 * EDGE);
+  const sides: Side[] = (narrow ? (['full'] as Side[]) : (['right', 'left', 'column', 'centre'] as Side[])).filter((side) => leftOf(viewport, width, side, options) !== null);
   const base = narrow ? NARROW_EDGE : EDGE;
-  const tried: { side: Placement['side']; bottom: number; covered: number }[] = [];
+  const fallback: Side = narrow ? 'full' : 'centre';
 
-  const attempt = (side: Placement['side'], bottom: number): number => {
-    const rect = cardRect(viewport, size, side, bottom);
-    if (rect.top < base) return Number.POSITIVE_INFINITY;
-    const covered = probe(rect).reduce((sum, hit) => sum + overlap(rect, hit), 0);
-    tried.push({ side, bottom, covered });
-    return covered;
+  const spot = (side: Side, bottom: number, covers: boolean): Placement => ({ side, left: cardRect(viewport, size, side, bottom, options).left, bottom, covers });
+  const free = (side: Side, bottom: number): boolean => {
+    const rect = cardRect(viewport, size, side, bottom, options);
+    if (rect.top < base) return false;
+    return probe(rect).reduce((sum, hit) => sum + overlap(rect, hit), 0) === 0;
   };
 
-  // 1. Each corner as it is.
-  for (const side of sides) if (attempt(side, base) === 0) return { side, bottom: base, covers: false };
-  // 2. Each side, lifted just above whatever sits in its corner.
+  // 1. Each spot at the bottom.
+  for (const side of sides) if (free(side, base)) return spot(side, base, false);
+  // 2. Each spot, lifted just above whatever sits under it.
   for (const side of sides) {
-    const hits = probe(cardRect(viewport, size, side, base));
+    const hits = probe(cardRect(viewport, size, side, base, options));
     if (hits.length === 0) continue;
     const top = Math.min(...hits.map((hit) => hit.top));
     const bottom = Math.max(base, Math.ceil(viewport.height - top + GAP));
-    if (attempt(side, bottom) === 0) return { side, bottom, covers: false };
+    if (free(side, bottom)) return spot(side, bottom, false);
   }
-  // 3. Nowhere is free: the spot that covers least, and the card waits as a pill.
-  const best = tried.filter((spot) => Number.isFinite(spot.covered)).sort((a, b) => a.covered - b.covered)[0];
-  return best ? { side: best.side, bottom: best.bottom, covers: true } : { side: sides[0]!, bottom: base, covers: true };
+  // 3. Nowhere is free: the bottom centre, and the card waits there as its pill.
+  return spot(fallback, base, true);
 }
 
 /**
- * Whether an element of the page counts as one of its own controls the card must not cover: an iframe (a challenge,
- * a chat, an embedded widget) or anything fixed or sticky on screen (banners, bubbles, toasts) that is not the page's
- * whole frame. A fixed shell covering much of the screen is the page itself, not an overlay.
+ * Whether an element of the page counts as one of its own controls the card must not cover: anything on screen that
+ * is not the page's whole frame. A box covering much of the screen is the page itself, not a control.
  */
 export function isOverlayRect(rect: Rect, viewport: Viewport): boolean {
   return area(rect) > 0 && area(rect) <= 0.4 * viewport.width * viewport.height;
+}
+
+/**
+ * The left edge of the page's main content column: of the boxes stacked under the middle of the screen, the widest
+ * that does not start at the screen's edge and is at least 40 % of its width. Null when there is none.
+ */
+export function mainColumnLeft(boxes: readonly Rect[], viewport: Viewport): number | null {
+  let best: Rect | null = null;
+  for (const box of boxes) {
+    if (box.left <= EDGE || box.width < 0.4 * viewport.width || box.left + box.width > viewport.width + 1) continue;
+    if (!best || box.width > best.width) best = box;
+  }
+  return best ? best.left : null;
 }

@@ -1,6 +1,6 @@
 # Firefox Add-ons (AMO) listing: HEY Check
 
-Package: `release/hey-check-firefox-0.1.1.xpi` (`pnpm package`). Add-on id `hey-check@heyresearch.xyz`, Firefox 128 or
+Package: `release/hey-check-firefox-0.1.2.xpi` (`pnpm package`). Add-on id `hey-check@heyresearch.xyz`, Firefox 128 or
 later. The code is not minified, so AMO needs no separate source upload; the repository builds it with
 `pnpm install && pnpm package`.
 

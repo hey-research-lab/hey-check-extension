@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- When both bottom corners hold the page's controls, the card (or its pill) tries the bottom left of the page's main
+  content column (the widest column under the middle of the screen, when it does not start at the screen's edge), then
+  the bottom centre; with no free spot, the pill waits at the bottom centre. On DEX Screener the pill no longer covers
+  the sidebar's sign-in row.
+
 ## 0.1.1
 
 - The card no longer covers the page's own buttons, fields and tabs, not only its fixed or sticky elements: where it

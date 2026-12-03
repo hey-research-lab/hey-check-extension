@@ -24,10 +24,13 @@ const DEX_FIXTURE = readFileSync(join(root, 'test/fixtures/dexscreener-hey-eth.h
 const html = (head, body = '') => `<!doctype html><html><head><meta charset="utf-8"><title>stand-in</title>${head}</head><body style="background:#0b0e11;color:#eee;min-height:100vh">${body}</body></html>`;
 
 const PAGES = {
-  // ...with a pair panel's buttons in the bottom-right corner, in the page's flow (neither fixed nor sticky).
+  // ...with, in the page's flow (neither fixed nor sticky), a sidebar whose sign-in row sits bottom left, the main column
+  // beside it, and the pair panel's buttons bottom right: both corners hold controls, as on the live page.
   [`https://dexscreener.com/robinhood/${V4_POOL}`]: DEX_FIXTURE.replace(
     '</body>',
-    '<div id="control" style="position:absolute;right:0;top:calc(100vh - 140px);width:360px;height:120px;display:grid;gap:6px;padding:8px"><button>Watchlist</button><button>Alerts</button><a class="chakra-link chakra-button" href="#">Trade on Uniswap</a></div></body>',
+    '<div style="position:absolute;left:0;top:0;width:209px;height:100vh"><button data-control style="position:absolute;left:8px;bottom:30px;width:190px;height:36px">anon · Sign in</button></div>' +
+      '<main style="position:absolute;left:210px;top:0;width:735px;height:100vh"></main>' +
+      '<div data-control style="position:absolute;right:0;top:calc(100vh - 140px);width:360px;height:120px;display:grid;gap:6px;padding:8px"><button>Watchlist</button><button>Alerts</button><a class="chakra-link chakra-button" href="#">Trade on Uniswap</a></div></body>',
   ),
   // A "verify you are human" check fixed in the bottom-right corner, as Pons shows one.
   [`https://ponsfamily.com/launchpad/${GLOAM}`]: html('', '<div id="control" style="position:fixed;right:16px;bottom:20px;width:300px;height:65px;background:#fff;border:1px solid #ccc"><iframe title="check" srcdoc="<p>Verify you are human</p>" style="width:100%;height:100%;border:0"></iframe></div>'),
@@ -69,12 +72,15 @@ async function cardText(url, { expectCard = true, redraw = false } = {}) {
   const text = await page.locator('hey-check-card .card, hey-check-card .pill').first().innerText();
   // The card never sits on the page's own controls.
   const clash = await page.evaluate(() => {
-    const control = document.getElementById('control');
+    const controls = [...document.querySelectorAll('#control, [data-control]')];
     const drawn = document.querySelector('hey-check-card')?.shadowRoot?.querySelector('.card, .pill');
-    if (!control || !drawn) return null;
-    const a = control.getBoundingClientRect();
+    if (controls.length === 0 || !drawn) return null;
     const b = drawn.getBoundingClientRect();
-    return { overlaps: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, card: [b.left, b.top, b.right, b.bottom].map(Math.round) };
+    const overlaps = controls.some((control) => {
+      const a = control.getBoundingClientRect();
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    });
+    return { overlaps, kind: drawn.className, card: [b.left, b.top, b.right, b.bottom].map(Math.round) };
   });
   if (redraw) {
     // A page that redraws its whole document (a hydration retry) can drop the card: it must come back.
@@ -84,7 +90,7 @@ async function cardText(url, { expectCard = true, redraw = false } = {}) {
   }
   if (clash) {
     assert.equal(clash.overlaps, false, `the card covers the page's control on ${url}: ${clash.card}`);
-    console.log(`  clear of the page's own control, card at ${clash.card.join(',')}`);
+    console.log(`  clear of the page's own controls, ${clash.kind} at ${clash.card.join(',')}`);
   }
   await page.close();
   return text;
