@@ -65,6 +65,7 @@ function draw(name: string, inline: boolean): HTMLElement | null {
   if (!view) return null;
   const card = new CheckCard({ onRetry: () => undefined, onClose: () => undefined }, { inline, theme });
   card.render(view);
+  if (params.get('min') === '1') card.setMinimised(true);
   return card.host;
 }
 

@@ -208,8 +208,12 @@ export const CARD_CSS = `
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  float: right;
 }
+.wrap { display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+.wrap > * { pointer-events: auto; }
+.wrap[data-side="left"] { align-items: flex-start; }
+.wrap.inline { display: block; }
+.wrap > .card { width: 100%; }
 .pill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .skeleton { height: 10px; border-radius: 6px; background: var(--x-subtle); margin-top: 10px; }
 .skeleton.short { width: 55%; }

@@ -18,6 +18,10 @@ project is still shipping, what it shipped last, and how HEY knows.
 | Pons | `ponsfamily.com/launchpad/<token>` | Robinhood Chain |
 | Blockscout | `robinhoodchain.blockscout.com` and `base.blockscout.com`: `/token/<address>`, and `/address/<address>` only when the page links that address's token page | Robinhood Chain or Base |
 
+The card never sits on the page's own controls. It looks for the page's fixed or sticky elements and iframes where it
+would go (a cookie banner, a chat bubble, a "verify you are human" check) and moves to the other bottom corner or above
+them; with no free spot it waits as a small pill you can open. Minimising is remembered per site.
+
 Robinhood Chain is the default. On a page it cannot read for sure (a list, a transaction, an account, another chain),
 it shows nothing: a card about the wrong contract would be worse than none.
 
@@ -63,7 +67,7 @@ session storage, which is cleared when the browser closes. The full policy is [P
 
 | Permission | Why |
 |---|---|
-| `storage` | The ten-minute cache of HEY's answers (session storage). |
+| `storage` | The ten-minute cache of HEY's answers (session storage), and whether you minimised the card on a site (local storage: the site's name and a yes or no). |
 | `https://heyresearch.xyz/*` | The one site it asks. |
 | Content scripts on `dexscreener.com`, `ponsfamily.com`, `robinhoodchain.blockscout.com`, `base.blockscout.com` | To read which token the page is about and draw the card. |
 

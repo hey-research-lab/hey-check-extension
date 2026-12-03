@@ -57,7 +57,7 @@ hi@heyresearch.xyz
 **Permission justifications:**
 
 - `storage`: caches HEY’s answer for each token for ten minutes in session storage, so the same token is not requested
-  twice.
+  twice, and remembers on the device whether the reader minimised the card on a site.
 - Host permission `https://heyresearch.xyz/*`: the extension’s only network destination, HEY Research Lab’s public API.
 - Content scripts on `dexscreener.com`, `ponsfamily.com`, `robinhoodchain.blockscout.com`, `base.blockscout.com`: read
   the token address of the page being viewed and draw the card on it.

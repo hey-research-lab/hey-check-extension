@@ -20,7 +20,9 @@ project an answer was about, never a person (see <https://heyresearch.xyz/privac
 ## What is stored
 
 HEY's answers are kept for ten minutes in the browser's session storage so the same token is not asked about twice,
-and are cleared when the browser closes. Nothing else is stored. There is no tracking, analytics, advertising or
+and are cleared when the browser closes. If you minimise the card, that choice is remembered for the site (its name,
+such as `dexscreener.com`, and whether the card starts minimised) in the browser's local storage on your device.
+Nothing else is stored. There is no tracking, analytics, advertising or
 remote code, and no data is sold or shared.
 
 ## What the extension reads on a page

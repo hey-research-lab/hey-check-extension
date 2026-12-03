@@ -1,5 +1,6 @@
 import markDark from '../assets/hey-mark-dark.png';
 import markLight from '../assets/hey-mark.png';
+import type { Placement } from './placement.ts';
 import { CARD_CSS } from './styles.ts';
 import type { CardView } from './view.ts';
 import { WORDS } from './words.ts';
@@ -9,7 +10,12 @@ import { WORDS } from './words.ts';
  * `api.ts` to point at heyresearch.xyz, so nothing from an answer can become markup.
  */
 
-export type CardActions = { onRetry: () => void; onClose: () => void };
+export type CardActions = {
+  onRetry: () => void;
+  onClose: () => void;
+  /** The reader minimised or opened the card (remembered per site by the content script). */
+  onMinimise?: (minimised: boolean) => void;
+};
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -90,6 +96,37 @@ export class CheckCard {
     this.draw();
   }
 
+  get isMinimised(): boolean {
+    return this.minimised;
+  }
+
+  /** Minimise or open the card without the reader asking (a remembered choice, or no free spot on the page). */
+  setMinimised(minimised: boolean): void {
+    if (this.minimised === minimised) return;
+    this.minimised = minimised;
+    this.draw();
+  }
+
+  /** The size of what is drawn now (the card or its pill), for placement. */
+  size(): { width: number; height: number } {
+    const rect = (this.wrap.firstElementChild ?? this.wrap).getBoundingClientRect();
+    return { width: rect.width || 320, height: rect.height || 160 };
+  }
+
+  /** Where the card sits; the CSS keeps the narrow-screen layout. */
+  place(placement: Placement): void {
+    const style = this.wrap.style;
+    style.bottom = `${placement.bottom}px`;
+    if (placement.side === 'left') {
+      style.left = '16px';
+      style.right = 'auto';
+    } else {
+      style.removeProperty('left');
+      style.removeProperty('right');
+    }
+    this.wrap.dataset['side'] = placement.side;
+  }
+
   restore(): void {
     this.minimised = false;
     this.draw();
@@ -106,6 +143,7 @@ export class CheckCard {
       pill.append(this.mark(), el('span', undefined, `${WORDS.product} · ${view.summary}`));
       pill.addEventListener('click', () => {
         this.minimised = false;
+        this.actions.onMinimise?.(false);
         this.draw();
       });
       this.wrap.append(pill);
@@ -122,6 +160,7 @@ export class CheckCard {
       el('span', 'product', WORDS.product),
       iconButton(WORDS.minimise, ['M3.5 8h9'], () => {
         this.minimised = true;
+        this.actions.onMinimise?.(true);
         this.draw();
       }),
       iconButton(WORDS.close, ['M4 4l8 8', 'M12 4l-8 8'], this.actions.onClose),

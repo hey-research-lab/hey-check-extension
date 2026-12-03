@@ -23,9 +23,11 @@ const html = (head, body = '') => `<!doctype html><html><head><meta charset="utf
 
 const PAGES = {
   [`https://dexscreener.com/robinhood/${V4_POOL}`]: html(`<meta property="og:image" content="https://cdn.dexscreener.com/token-images/og/robinhood/${GLOAM}?timestamp=1">`),
-  [`https://ponsfamily.com/launchpad/${HEY}`]: html(''),
+  // A "verify you are human" check fixed in the bottom-right corner, as Pons shows one.
+  [`https://ponsfamily.com/launchpad/${HEY}`]: html('', '<div id="control" style="position:fixed;right:16px;bottom:20px;width:300px;height:65px;background:#fff;border:1px solid #ccc"><iframe title="check" srcdoc="<p>Verify you are human</p>" style="width:100%;height:100%;border:0"></iframe></div>'),
   [`https://robinhoodchain.blockscout.com/address/${UNKNOWN}`]: html('', '<p>an account page</p>'),
-  [`https://robinhoodchain.blockscout.com/token/${UNKNOWN}`]: html(''),
+  // A cookie banner across the whole bottom, as Blockscout shows one.
+  [`https://robinhoodchain.blockscout.com/token/${UNKNOWN}`]: html('', '<div id="control" style="position:fixed;left:0;right:0;bottom:0;height:90px;background:#222">cookies</div>'),
   [`https://base.blockscout.com/token/${USDC_BASE}`]: html(''),
 };
 
@@ -58,7 +60,20 @@ async function cardText(url, { expectCard = true } = {}) {
     const body = host?.shadowRoot?.querySelector('.body');
     return body && body.getAttribute('aria-busy') === 'false';
   }, undefined, { timeout: 20_000 });
-  const text = await page.locator('hey-check-card .card').innerText();
+  const text = await page.locator('hey-check-card .card, hey-check-card .pill').first().innerText();
+  // The card never sits on the page's own controls.
+  const clash = await page.evaluate(() => {
+    const control = document.getElementById('control');
+    const drawn = document.querySelector('hey-check-card')?.shadowRoot?.querySelector('.card, .pill');
+    if (!control || !drawn) return null;
+    const a = control.getBoundingClientRect();
+    const b = drawn.getBoundingClientRect();
+    return { overlaps: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, card: [b.left, b.top, b.right, b.bottom].map(Math.round) };
+  });
+  if (clash) {
+    assert.equal(clash.overlaps, false, `the card covers the page's control on ${url}: ${clash.card}`);
+    console.log(`  clear of the page's own control, card at ${clash.card.join(',')}`);
+  }
   await page.close();
   return text;
 }
