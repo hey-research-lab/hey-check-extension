@@ -1,8 +1,9 @@
 # Firefox Add-ons (AMO) listing: HEY Check
 
 Package: `release/hey-check-firefox-0.1.2.xpi` (`pnpm package`). Add-on id `hey-check@heyresearch.xyz`, Firefox 128 or
-later. The code is not minified, so AMO needs no separate source upload; the repository builds it with
-`pnpm install && pnpm package`.
+later. The code is not minified, but esbuild bundles several TypeScript files into each script, so AMO's "Do you need
+to submit source code?" is **Yes**: upload `release/hey-check-source-<version>.zip` (`git archive` of the tagged commit);
+build with Node 22.18+, `pnpm install && pnpm package`.
 
 ## Listing
 
