@@ -2,7 +2,7 @@ import { CheckCard } from './card.ts';
 import { extensionApi } from './ext.ts';
 import { isToggleMessage, type LookupMessage, type LookupReply } from './messages.ts';
 import { choosePlacement, isOverlayRect, type Rect } from './placement.ts';
-import { detectTarget, targetKey, type PageSignals, type Target } from './sites.ts';
+import { detectTarget, embeddedPairsIn, targetKey, type PageSignals, type Target } from './sites.ts';
 import { cardView, loadingView } from './view.ts';
 
 /**
@@ -110,23 +110,43 @@ function place(): void {
   card.place(placement);
 }
 
+/** DEX Screener's embedded pair data, read once per address of the page (the scripts are large). */
+let embeddedCache: { url: string; pairs: { pair: string; token: string }[] } | null = null;
+
+function embeddedPairs(): { pair: string; token: string }[] {
+  if (embeddedCache && embeddedCache.url === location.href && embeddedCache.pairs.length > 0) return embeddedCache.pairs;
+  const pairs: { pair: string; token: string }[] = [];
+  for (const script of document.scripts) {
+    if (script.src || pairs.length >= 50) continue;
+    const text = script.textContent ?? '';
+    if (text.length > 8_000_000 || !text.includes('"pairAddress"')) continue;
+    pairs.push(...embeddedPairsIn(text));
+  }
+  embeddedCache = { url: location.href, pairs };
+  return pairs;
+}
+
 function signals(): PageSignals {
   const host = location.hostname;
-  const needsPage = host === 'dexscreener.com' || host.endsWith('blockscout.com');
-  const metaImages: string[] = [];
-  const imageSrcs: string[] = [];
+  const dexscreener = host === 'dexscreener.com';
+  const needsPage = dexscreener || host.endsWith('blockscout.com');
   const links: string[] = [];
+  const titledAddresses: string[] = [];
   if (needsPage) {
-    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[property="og:image"], meta[name="twitter:image"]')) metaImages.push(meta.content);
-    const images = document.images;
-    for (let i = 0; i < images.length && i < MAX_NODES; i += 1) imageSrcs.push(images[i]!.src);
     const anchors = document.links;
     for (let i = 0; i < anchors.length && i < MAX_NODES; i += 1) {
       const anchor = anchors[i]!;
       if (anchor instanceof HTMLAnchorElement) links.push(anchor.href);
     }
   }
-  return { url: location.href, metaImages, imageSrcs, links, navigatedInPage: location.href !== startUrl };
+  if (dexscreener) {
+    for (const node of document.querySelectorAll('[title^="0x"]')) {
+      const title = node.getAttribute('title') ?? '';
+      if (/^0x[0-9a-fA-F]{40}$/.test(title)) titledAddresses.push(title);
+      if (titledAddresses.length >= 20) break;
+    }
+  }
+  return { url: location.href, links, titledAddresses, embeddedPairs: dexscreener ? embeddedPairs() : [], navigatedInPage: location.href !== startUrl };
 }
 
 /** Whether the page itself is dark, read from its own background; null when the page paints none. */
@@ -148,12 +168,28 @@ function ensureCard(): CheckCard {
     card = new CheckCard({ onRetry: () => void show(true), onClose: close, onMinimise: rememberMinimised });
   }
   card.setTheme(pageTheme());
-  if (!card.host.isConnected) document.documentElement.append(card.host);
+  attach(card);
+  wanted = true;
   return card;
 }
 
+/** True while the card should be on the page (shown for the current token, not closed by the reader). */
+let wanted = false;
+
+/** On `<body>` when there is one: a page that redraws its whole document (hydration) may drop a child of `<html>`. */
+function attach(target: CheckCard): void {
+  const parent = document.body ?? document.documentElement;
+  if (target.host.parentNode !== parent) parent.append(target.host);
+}
+
 function removeCard(): void {
+  wanted = false;
   card?.host.remove();
+}
+
+/** A page that redraws itself can remove the card: put it back, as it was. */
+function keepAttached(): void {
+  if (wanted && card && !card.host.isConnected) attach(card);
 }
 
 function close(): void {
@@ -189,10 +225,23 @@ async function show(fresh = false): Promise<void> {
   place();
 }
 
+/** A changed reading must hold for two looks in a row: a single-page site redraws in steps. */
+let pendingKey: string | null | undefined;
+let decided = false;
+
 function look(): void {
   const target = detectTarget(signals());
   const key = target ? targetKey(target) : null;
-  if (key === (current ? targetKey(current) : null)) return;
+  if (key === (current ? targetKey(current) : null)) {
+    pendingKey = undefined;
+    if (decided) return;
+  }
+  if (decided && pendingKey !== key) {
+    pendingKey = key;
+    return;
+  }
+  decided = true;
+  pendingKey = undefined;
   current = target;
   if (!target) {
     request += 1;
@@ -224,6 +273,7 @@ look();
 setInterval(() => {
   if (document.visibilityState !== 'visible') return;
   look();
+  keepAttached();
   place();
 }, 1000);
 addEventListener('resize', () => place(), { passive: true });

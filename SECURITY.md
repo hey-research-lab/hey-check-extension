@@ -15,7 +15,8 @@ HEY Check is a read-only client of HEY Research Lab's public API that draws one 
   when the scan found a project, `/api/v1/builder`. No cookies or credentials, no referrer, no redirect followed (a 3xx
   is a failure), abandoned after 8 seconds, an answer over 256 KiB not read. It never fetches a URL found in an answer.
 - **Untrusted page:** the token address is read from the page address and, on DEX Screener and Blockscout, from the
-  page's share image, image and link addresses; only a well-formed 40-hex address on a covered chain is used, and an
+  page's link addresses, the address titles DEX Screener puts on token symbols and the pair data DEX Screener embeds
+  in its own inline script; only a well-formed 40-hex address on a covered chain is used, and an
   ambiguous page gets no card.
 - **Untrusted answer:** parsed as JSON and refused if it carries a `__proto__`, `constructor` or `prototype` key; every
   field is checked for its type; text is stripped of control, invisible and direction-override characters and

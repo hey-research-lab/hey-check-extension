@@ -14,7 +14,7 @@ project is still shipping, what it shipped last, and how HEY knows.
 
 | Site | Pages | Chain asked |
 |---|---|---|
-| DEX Screener | `dexscreener.com/robinhood/…` and `dexscreener.com/base/…` (the base token, read from the page's share image) | Robinhood Chain (4663) or Base (8453) |
+| DEX Screener | `dexscreener.com/robinhood/…` and `dexscreener.com/base/…` (the pair's base token, read from the pair data the page embeds, or two of its own controls agreeing: the symbol's address, the explorer link and DEX Screener's takeover link) | Robinhood Chain (4663) or Base (8453) |
 | Pons | `ponsfamily.com/launchpad/<token>` | Robinhood Chain |
 | Blockscout | `robinhoodchain.blockscout.com` and `base.blockscout.com`: `/token/<address>`, and `/address/<address>` only when the page links that address's token page | Robinhood Chain or Base |
 

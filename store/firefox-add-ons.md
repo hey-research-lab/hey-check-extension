@@ -55,8 +55,8 @@ being viewed is sent to heyresearch.xyz). Nothing optional.
 
 ## Notes to the reviewer
 
-HEY Check reads the token address from the page (URL, and on DEX Screener and Blockscout the share image and link
-addresses), sends it with the chain id to https://heyresearch.xyz/api/v1/scan (and /api/v1/builder when a project is
+HEY Check reads the token address from the page (its URL; on Blockscout its link addresses; on DEX Screener the pair
+data the page embeds, its link addresses and the token symbol's address title), sends it with the chain id to https://heyresearch.xyz/api/v1/scan (and /api/v1/builder when a project is
 found) from the background script, and draws a card in a shadow root using textContent only. No remote code, no
 minification, no web-accessible resources. To build: Node 22.18+, `pnpm install`, `pnpm package`; tests: `pnpm test`.
 To try it, open https://robinhoodchain.blockscout.com/token/0xb33eb16782776b4d738c0fd643577cb0284db610.

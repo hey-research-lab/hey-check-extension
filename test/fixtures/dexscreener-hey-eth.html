@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  The structure HEY Check reads on a DEX Screener pair page, trimmed from the live page
+  https://dexscreener.com/robinhood/0x1f0da4872bea85b2f95064d1c89671a5e578d114c375597d23962a0579771d16
+  (HEY / ETH, Uniswap v4) as Firefox loaded it on 3 Dec 2026. Only the elements the parser reads are kept, with their
+  real attributes; prices, figures, images and every other part of the page are left out.
+  Note the share image names the pair, not the token: the token is the symbol's title, the explorer links and the
+  pair's entry in window.__SERVER_DATA.
+-->
+<html>
+  <head>
+    <meta property="og:url" content="https://dexscreener.com/robinhood/0x1f0da4872bea85b2f95064d1c89671a5e578d114c375597d23962a0579771d16" />
+    <meta property="og:image" content="https://cdn.dexscreener.com/token-images/og/robinhood/0x1f0da4872bea85b2f95064d1c89671a5e578d114c375597d23962a0579771d16?timestamp=1796276100000" />
+    <title>HEY - Hey Research Lab / ETH on Robinhood / Uniswap - DEX Screener</title>
+  </head>
+  <body>
+    <script>window.__SERVER_DATA = {"isBrandingEnabled":true,"isDsApp":false,"route":{"data":{"pair":{"pair":{"$typeName":"dex_screener_schema.Pair","chainId":"robinhood","dexId":"uniswap","labels":["v4"],"pairAddress":"0x1f0da4872bea85b2f95064d1c89671a5e578d114c375597d23962a0579771d16","baseToken":{"$typeName":"dex_screener_schema.Pair.Token","address":"0xB33eb16782776b4D738c0Fd643577cb0284Db610","name":"Hey Research Lab","symbol":"HEY"},"quoteToken":{"$typeName":"dex_screener_schema.Pair.Token","address":"0x0000000000000000000000000000000000000000","name":"Ether","symbol":"ETH"}}}}}};</script>
+    <div id="root">
+      <a class="chakra-link chakra-button custom-bbdpth" aria-label="External Link" href="https://app.uniswap.org/swap?outputCurrency=0xB33eb16782776b4D738c0Fd643577cb0284Db610&amp;chain=robinhood"></a>
+      <div class="chakra-stack custom-i33gp9"><span class="chakra-text custom-72rvq0" title="0xB33eb16782776b4D738c0Fd643577cb0284Db610">HEY</span><div class="chakra-stack custom-1uodvt1"><button type="button" class="chakra-button custom-1trv0v4" title="Copy"></button></div></div>
+      <div class="chakra-stack custom-i33gp9"><span class="chakra-text custom-72rvq0" title="0x0000000000000000000000000000000000000000">ETH</span><div class="chakra-stack custom-1uodvt1"><button type="button" class="chakra-button custom-1trv0v4" title="Copy"></button></div></div>
+      <a class="chakra-link chakra-button" href="https://robin.etherscan.io/address/0x1f0da4872bea85b2f95064d1c89671a5e578d114c375597d23962a0579771d16">Pair</a>
+      <a class="chakra-link chakra-button custom-1wb3jea" title="Show holders" href="https://robin.etherscan.io/token/0xB33eb16782776b4D738c0Fd643577cb0284Db610#balances">HLD</a>
+      <a class="chakra-link chakra-button custom-isf5h9" title="Open in block explorer" href="https://robin.etherscan.io/token/0xB33eb16782776b4D738c0Fd643577cb0284Db610">EXP</a>
+      <a class="chakra-link chakra-button custom-1wb3jea" title="Show holders" href="https://robin.etherscan.io/token/0x0000000000000000000000000000000000000000#balances">HLD</a>
+      <a class="chakra-link chakra-button custom-isf5h9" title="Open in block explorer" href="https://robin.etherscan.io/token/0x0000000000000000000000000000000000000000">EXP</a>
+      <a class="chakra-link chakra-button custom-1hr1ctt" href="https://marketplace.dexscreener.com/product/token-community-takeover/order?chainId=robinhood&amp;tokenAddress=0xB33eb16782776b4D738c0Fd643577cb0284Db610">Claim</a>
+      <a href="https://dexscreener.com/robinhood/0xe304e2dbd6a2819560ae382d448ef88d4b0a2d38e0f975658e38a8ba5bac894c">another pair</a>
+    </div>
+  </body>
+</html>

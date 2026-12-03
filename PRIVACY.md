@@ -28,7 +28,8 @@ remote code, and no data is sold or shared.
 ## What the extension reads on a page
 
 Only what it needs to tell which token the page is about: the page address, and on DEX Screener and Blockscout the
-page's share image, image addresses and link addresses. It reads them in the page and keeps none of them.
+page's link addresses, the address DEX Screener shows as a token symbol's title, and the pair data DEX Screener
+embeds in the page. It reads them in the page and keeps none of them.
 
 ## Permissions
 
