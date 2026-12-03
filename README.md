@@ -1,12 +1,14 @@
-# HEY X-Ray
+# HEY Check
 
 See who's building behind any token.
 
-HEY X-Ray is a browser extension (Chrome and Firefox, Manifest V3) from HEY Research Lab. When you open a token page on
-DEX Screener, Pons or Blockscout, it shows one small card with HEY Research Lab's public record of the builders behind
-that token: whether the project is still shipping, what it shipped last, and how HEY knows.
+HEY Check is a browser extension (Chrome and Firefox, Manifest V3) from HEY Research Lab, the browser companion of the
+[`hey-check`](https://github.com/hey-research-lab/hey-check) command-line tool. Both ask HEY the same question: is
+anyone building it, and what did they ship? When you open a token page on DEX Screener, Pons or Blockscout, the
+extension shows one small card with HEY Research Lab's public record of the builders behind that token: whether the
+project is still shipping, what it shipped last, and how HEY knows.
 
-![HEY X-Ray on an example token page](store/screenshots/1-verified-builder-light.png)
+![HEY Check on an example token page](store/screenshots/1-verified-builder-light.png)
 
 ## Where it works
 
@@ -69,7 +71,7 @@ No `<all_urls>`, tabs, history, cookies or remote code. Everything it runs is in
 
 ## How it asks HEY
 
-1. `GET https://heyresearch.xyz/api/v1/scan?chain=<id>&token=<address>` with `x-hey-integration: hey-xray/1.0`.
+1. `GET https://heyresearch.xyz/api/v1/scan?chain=<id>&token=<address>` with `x-hey-integration: hey-check-extension/1.0`.
 2. Only when the scan found the token's project: `GET /api/v1/builder?chain=<id>&token=<address>` for the latest
    counted ship and its evidence link.
 
@@ -95,7 +97,7 @@ Then open a Robinhood Chain token on DEX Screener, Pons or Blockscout. The toolb
 ```sh
 pnpm typecheck
 pnpm test           # unit tests: page parsing per site, card rules, answers checked, cache, permissions
-pnpm package        # release/hey-xray-chrome-<version>.zip and release/hey-xray-firefox-<version>.xpi
+pnpm package        # release/hey-check-chrome-<version>.zip and release/hey-check-firefox-<version>.xpi
 pnpm screenshots    # store/screenshots (1280x800) and test/out (light, dark, narrow, wide), from saved answers
 pnpm e2e            # loads dist/chrome into Chromium and checks the card against HEY's live API
 ```

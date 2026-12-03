@@ -4,8 +4,8 @@
  * `harness.html?state=gloam&theme=dark&mode=float` draws one card the way the extension places it;
  * `?mode=gallery&theme=light` draws every state side by side.
  */
-import { mergeBuilder, readScan, type XrayResult } from '../src/api.ts';
-import { XrayCard } from '../src/card.ts';
+import { mergeBuilder, readScan, type CheckResult } from '../src/api.ts';
+import { CheckCard } from '../src/card.ts';
 import type { ChainId } from '../src/chains.ts';
 import { cardView, loadingView } from '../src/view.ts';
 
@@ -29,7 +29,7 @@ import scanBaseNotScored from './fixtures/synthetic-scan-8453-not-scored.json';
 
 const NOW = new Date('2026-12-02T21:30:00Z');
 
-function result(scan: unknown, builder: unknown, chainId: ChainId): XrayResult {
+function result(scan: unknown, builder: unknown, chainId: ChainId): CheckResult {
   const address = String((scan as { contractAddress: string }).contractAddress);
   const { result: read } = readScan(scan, chainId, address);
   return builder && read.kind === 'builder' ? mergeBuilder(read, builder) : read;
@@ -37,7 +37,7 @@ function result(scan: unknown, builder: unknown, chainId: ChainId): XrayResult {
 
 const HEY_SCAN = { ...scanGloam, contractAddress: '0xb33eb16782776b4d738c0fd643577cb0284db610', project: { slug: 'hey-research-lab', name: 'HEY Research Lab', symbol: 'HEY' } };
 
-const STATES: Record<string, () => XrayResult | 'loading'> = {
+const STATES: Record<string, () => CheckResult | 'loading'> = {
   gloam: () => result(scanGloam, builderGloam, 4663),
   wafermap: () => result(scanWafermap, builderWafermap, 4663),
   cyberia: () => result(scanCyberia, builderCyberia, 4663),
@@ -63,7 +63,7 @@ function draw(name: string, inline: boolean): HTMLElement | null {
   const value = make();
   const view = value === 'loading' ? loadingView() : cardView(value, NOW);
   if (!view) return null;
-  const card = new XrayCard({ onRetry: () => undefined, onClose: () => undefined }, { inline, theme });
+  const card = new CheckCard({ onRetry: () => undefined, onClose: () => undefined }, { inline, theme });
   card.render(view);
   return card.host;
 }

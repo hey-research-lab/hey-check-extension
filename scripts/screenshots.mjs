@@ -39,7 +39,7 @@ async function shot(file, query, viewport, { colorScheme = 'light', fullPage = f
 
 const STORE = { width: 1280, height: 800 };
 const caption = (head, sub) => `&caption=${encodeURIComponent(`${head}|${sub}`)}`;
-await shot(join(store, '1-verified-builder-light.png'), `state=gloam&theme=light${caption('See who’s building behind any token', 'HEY X-Ray shows HEY Research Lab’s builder record on the token page you already have open.')}`, STORE);
+await shot(join(store, '1-verified-builder-light.png'), `state=gloam&theme=light${caption('See who’s building behind any token', 'HEY Check shows HEY Research Lab’s builder record on the token page you already have open.')}`, STORE);
 await shot(join(store, '2-verified-builder-dark.png'), `state=wafermap&theme=dark${caption('The latest counted ship, with its evidence', 'Status, the last thing the team shipped, and how many counted ships in 30 days.')}`, STORE, { colorScheme: 'dark' });
 await shot(join(store, '3-base-not-scored-light.png'), `state=base-not-scored&theme=light${caption('Robinhood Chain and Base', 'On Base pages it asks HEY about Base. What HEY has not measured says so, never 0.')}`, STORE);
 await shot(join(store, '4-no-page-dark.png'), `state=unknown&theme=dark${caption('No page? It says so', 'A statement about HEY’s index, not about the token, with a link to HEY Scan.')}`, STORE, { colorScheme: 'dark' });

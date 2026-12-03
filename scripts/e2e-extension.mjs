@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const extension = join(root, 'dist/chrome');
-const profile = mkdtempSync(join(tmpdir(), 'hey-xray-e2e-'));
+const profile = mkdtempSync(join(tmpdir(), 'hey-check-e2e-'));
 
 const GLOAM = '0xdcd885f5c60b3ad49f6d58718696417314e8724d';
 const HEY = '0xb33eb16782776b4d738c0fd643577cb0284db610';
@@ -46,7 +46,7 @@ for (const url of Object.keys(PAGES)) {
 async function cardText(url, { expectCard = true } = {}) {
   const page = await context.newPage();
   await page.goto(url);
-  const card = page.locator('hey-xray-card');
+  const card = page.locator('hey-check-card');
   if (!expectCard) {
     await page.waitForTimeout(2500);
     assert.equal(await card.count(), 0, `no card expected on ${url}`);
@@ -54,11 +54,11 @@ async function cardText(url, { expectCard = true } = {}) {
     return '';
   }
   await page.waitForFunction(() => {
-    const host = document.querySelector('hey-xray-card');
+    const host = document.querySelector('hey-check-card');
     const body = host?.shadowRoot?.querySelector('.body');
     return body && body.getAttribute('aria-busy') === 'false';
   }, undefined, { timeout: 20_000 });
-  const text = await page.locator('hey-xray-card .card').innerText();
+  const text = await page.locator('hey-check-card .card').innerText();
   await page.close();
   return text;
 }
@@ -85,7 +85,7 @@ try {
   assert.match(base, /issued by Circle/);
 
   for (const call of asked) {
-    assert.equal(call.headers['x-hey-integration'], 'hey-xray/1.0', call.url);
+    assert.equal(call.headers['x-hey-integration'], 'hey-check-extension/1.0', call.url);
     assert.equal(call.headers['cookie'], undefined, call.url);
     assert.equal(call.headers['referer'], undefined, call.url);
   }

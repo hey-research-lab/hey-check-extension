@@ -70,7 +70,7 @@ export type QuietFacts = { kind: 'quiet' };
 
 export type ErrorFacts = { kind: 'error'; reason: 'busy' | 'unavailable' | 'invalid_answer' };
 
-export type XrayResult = BuilderFacts | NotTheTokensFacts | UnknownFacts | IssuerFacts | QuietFacts | ErrorFacts;
+export type CheckResult = BuilderFacts | NotTheTokensFacts | UnknownFacts | IssuerFacts | QuietFacts | ErrorFacts;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Checking untrusted text and links
@@ -147,7 +147,7 @@ export const heyScanUrl = (chainId: ChainId, address: string): string | null => 
  * What the scan answer says on its own. `needsBuilder` is true when the builder card should be read for the latest
  * counted ship; the scan's facts stand without it.
  */
-export function readScan(answer: unknown, chainId: ChainId, address: string): { result: XrayResult; needsBuilder: boolean } {
+export function readScan(answer: unknown, chainId: ChainId, address: string): { result: CheckResult; needsBuilder: boolean } {
   const scan = isPlainAnswer(answer) ? answer : null;
   if (!scan || typeof scan['found'] !== 'boolean') return { result: { kind: 'error', reason: 'invalid_answer' }, needsBuilder: false };
   if (scan['chainId'] !== undefined && scan['chainId'] !== chainId && scan['reason'] !== 'chain') {
@@ -290,7 +290,7 @@ async function ask(fetcher: Fetcher, url: string): Promise<Answer> {
  * Ask HEY about one token: the scan, then the builder card when the scan found the token's project. Only the chain id
  * and the token address leave the browser, with the integration name; no cookie, no referrer, no identifier.
  */
-export async function lookUp(fetcher: Fetcher, chainId: ChainId, rawAddress: string): Promise<XrayResult> {
+export async function lookUp(fetcher: Fetcher, chainId: ChainId, rawAddress: string): Promise<CheckResult> {
   const address = tokenAddress(rawAddress);
   if (!isChainId(chainId) || !address) return { kind: 'quiet' };
   let scan: Answer;

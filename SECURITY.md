@@ -9,7 +9,7 @@ is no bug bounty for this repository.
 
 ## Scope
 
-HEY X-Ray is a read-only client of HEY Research Lab's public API that draws one card on a page.
+HEY Check is a read-only client of HEY Research Lab's public API that draws one card on a page.
 
 - **Network:** HTTPS GET requests to `https://heyresearch.xyz` only, from the background worker: `/api/v1/scan` and,
   when the scan found a project, `/api/v1/builder`. No cookies or credentials, no referrer, no redirect followed (a 3xx

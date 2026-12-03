@@ -1,13 +1,13 @@
-# Chrome Web Store listing: HEY X-Ray
+# Chrome Web Store listing: HEY Check
 
-Package: `release/hey-xray-chrome-0.1.0.zip` (`pnpm package`).
+Package: `release/hey-check-chrome-0.1.0.zip` (`pnpm package`).
 
 ## Store listing
 
-**Name:** HEY X-Ray
+**Name:** HEY Check
 
-**Summary (132 characters at most):**
-See who’s building behind any token: HEY Research Lab’s builder record on DEX Screener, Pons and Blockscout token pages.
+**Summary (132 characters at most; the manifest's description):**
+See who’s building behind any token.
 
 **Category:** Tools
 
@@ -15,7 +15,7 @@ See who’s building behind any token: HEY Research Lab’s builder record on DE
 
 **Description:**
 
-HEY X-Ray answers one question on the token page you already have open: is anyone still building this?
+HEY Check answers one question on the token page you already have open: is anyone still building this?
 
 Open a token on DEX Screener, Pons or Blockscout, and a small card shows HEY Research Lab’s public record of the
 project behind it:
@@ -39,7 +39,7 @@ Private by design: only the token address and chain id are sent, to heyresearch.
 analytics, no account, no cookies. Answers are cached for ten minutes in session storage.
 
 HEY Research Lab is independent and is not affiliated with or endorsed by Robinhood, Base, Coinbase, DEX Screener,
-Pons or Blockscout. Open source under the MIT license.
+Pons or Blockscout. Open source under the MIT license. The browser companion of the hey-check command-line tool.
 
 **Icon:** `assets/icons/icon-128.png`
 
@@ -47,7 +47,7 @@ Pons or Blockscout. Open source under the MIT license.
 
 **Homepage URL:** https://heyresearch.xyz
 
-**Support URL:** https://github.com/hey-research-lab/hey-xray/issues (once the repository is public), or
+**Support URL:** https://github.com/hey-research-lab/hey-check-extension/issues (once the repository is public), or
 hi@heyresearch.xyz
 
 ## Privacy practices tab
@@ -71,7 +71,7 @@ Certify all three: not sold to third parties; not used or transferred for purpos
 used or transferred to determine creditworthiness or for lending.
 
 **Privacy policy URL:** the public `PRIVACY.md` once the repository is pushed
-(https://github.com/hey-research-lab/hey-xray/blob/main/PRIVACY.md), or a page on heyresearch.xyz with the same text.
+(https://github.com/hey-research-lab/hey-check-extension/blob/main/PRIVACY.md), or a page on heyresearch.xyz with the same text.
 
 ## Distribution
 

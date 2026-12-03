@@ -98,7 +98,7 @@ describe('Blockscout', () => {
 });
 
 describe('detectTarget', () => {
-  it('reads nothing on a site HEY X-Ray does not cover', () => {
+  it('reads nothing on a site HEY Check does not cover', () => {
     assert.equal(detectTarget(page(`https://example.com/token/${HEY}`)), null);
     assert.equal(detectTarget(page('not a url')), null);
   });

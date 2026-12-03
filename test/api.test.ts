@@ -18,7 +18,7 @@ describe('asking HEY', () => {
     assert.equal(calls.length, 1);
     const call = calls[0]!;
     assert.equal(call.url, `https://heyresearch.xyz/api/v1/scan?chain=4663&token=${UNKNOWN}`);
-    assert.deepEqual(call.init.headers, { accept: 'application/json', 'x-hey-integration': 'hey-xray/1.0' });
+    assert.deepEqual(call.init.headers, { accept: 'application/json', 'x-hey-integration': 'hey-check-extension/1.0' });
     assert.equal(call.init.credentials, 'omit');
     assert.equal(call.init.referrerPolicy, 'no-referrer');
     assert.equal(call.init.redirect, 'error');
@@ -50,7 +50,7 @@ describe('asking HEY', () => {
     assert.equal(result.latestShipRead, true);
     assert.match(result.latestShip?.evidenceUrl ?? '', /^https:\/\/heyresearch\.xyz\/evidence\/ship:/);
     assert.equal(result.tokenCheckLabel, 'Project names this contract');
-    assert.match(result.projectUrl, /^https:\/\/heyresearch\.xyz\/project\/gloam\?utm_source=hey-xray/);
+    assert.match(result.projectUrl, /^https:\/\/heyresearch\.xyz\/project\/gloam\?utm_source=hey-check-extension/);
   });
 
   it('keeps the scan’s facts and says the latest ship was not read when the builder card fails', async () => {

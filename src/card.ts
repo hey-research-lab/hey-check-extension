@@ -60,7 +60,7 @@ function firstSentence(text: string): string {
   return (match ? match[0] : text).trim();
 }
 
-export class XrayCard {
+export class CheckCard {
   readonly host: HTMLElement;
   private readonly root: ShadowRoot;
   private readonly wrap: HTMLDivElement;
@@ -70,8 +70,8 @@ export class XrayCard {
 
   constructor(actions: CardActions, options: { inline?: boolean; theme?: 'light' | 'dark' | null } = {}) {
     this.actions = actions;
-    this.host = document.createElement('hey-xray-card');
-    this.host.setAttribute('data-hey-xray', '');
+    this.host = document.createElement('hey-check-card');
+    this.host.setAttribute('data-hey-check', '');
     if (options.theme) this.host.setAttribute('data-theme', options.theme);
     this.root = this.host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');

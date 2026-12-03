@@ -1,4 +1,4 @@
-import type { ActivityCode, XrayResult } from './api.ts';
+import type { ActivityCode, CheckResult } from './api.ts';
 import { ROBINHOOD_NAME_DISCLAIMER, WORDS, ago, countedShipsWords, day, nameNeedsRobinhoodDisclaimer, tokenCheckWords, verifiedBuilderWords } from './words.ts';
 
 /**
@@ -51,7 +51,7 @@ export function chipWords(label: string): { head: string; reason?: string } {
 export const loadingView = (): CardView => ({ state: 'loading', title: WORDS.product, paragraphs: [WORDS.loading], rows: [], summary: WORDS.loading });
 
 /** The card for an answer, or null when the card should say nothing (the zero address, a chain HEY does not answer). */
-export function cardView(result: XrayResult, now: Date): CardView | null {
+export function cardView(result: CheckResult, now: Date): CardView | null {
   switch (result.kind) {
     case 'quiet':
       return null;

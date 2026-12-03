@@ -1,5 +1,5 @@
 /**
- * The few WebExtension calls HEY X-Ray makes, typed by hand so the build needs no browser type package. Firefox's
+ * The few WebExtension calls HEY Check makes, typed by hand so the build needs no browser type package. Firefox's
  * `browser.*` and Chrome's `chrome.*` both answer these with promises in Manifest V3.
  */
 
@@ -26,6 +26,6 @@ export type ExtensionApi = {
 export function extensionApi(): ExtensionApi {
   const scope = globalThis as unknown as { browser?: ExtensionApi; chrome?: ExtensionApi };
   const api = scope.browser ?? scope.chrome;
-  if (!api) throw new Error('HEY X-Ray runs as a browser extension.');
+  if (!api) throw new Error('HEY Check runs as a browser extension.');
   return api;
 }

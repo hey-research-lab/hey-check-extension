@@ -1,12 +1,12 @@
-# Firefox Add-ons (AMO) listing: HEY X-Ray
+# Firefox Add-ons (AMO) listing: HEY Check
 
-Package: `release/hey-xray-firefox-0.1.0.xpi` (`pnpm package`). Add-on id `hey-xray@heyresearch.xyz`, Firefox 128 or
+Package: `release/hey-check-firefox-0.1.0.xpi` (`pnpm package`). Add-on id `hey-check@heyresearch.xyz`, Firefox 128 or
 later. The code is not minified, so AMO needs no separate source upload; the repository builds it with
 `pnpm install && pnpm package`.
 
 ## Listing
 
-**Name:** HEY X-Ray
+**Name:** HEY Check
 
 **Summary (250 characters at most):**
 See who’s building behind any token. On DEX Screener, Pons and Blockscout token pages, a small card shows HEY Research
@@ -19,7 +19,7 @@ contract.
 
 **Description:**
 
-HEY X-Ray answers one question on the token page you already have open: is anyone still building this?
+HEY Check answers one question on the token page you already have open: is anyone still building this?
 
 On DEX Screener (Robinhood Chain and Base pages), Pons launchpad pages and the Robinhood Chain and Base Blockscout
 explorers, a small card shows HEY Research Lab’s public record of the project behind the token:
@@ -40,7 +40,7 @@ Only the token address and chain id leave your browser, to heyresearch.xyz. No t
 cookies; answers are cached for ten minutes in session storage.
 
 HEY Research Lab is independent and is not affiliated with or endorsed by Robinhood, Base, Coinbase, DEX Screener,
-Pons or Blockscout. Open source, MIT.
+Pons or Blockscout. Open source, MIT. The browser companion of the hey-check command-line tool.
 
 **Homepage:** https://heyresearch.xyz
 
@@ -55,7 +55,7 @@ being viewed is sent to heyresearch.xyz). Nothing optional.
 
 ## Notes to the reviewer
 
-HEY X-Ray reads the token address from the page (URL, and on DEX Screener and Blockscout the share image and link
+HEY Check reads the token address from the page (URL, and on DEX Screener and Blockscout the share image and link
 addresses), sends it with the chain id to https://heyresearch.xyz/api/v1/scan (and /api/v1/builder when a project is
 found) from the background script, and draws a card in a shadow root using textContent only. No remote code, no
 minification, no web-accessible resources. To build: Node 22.18+, `pnpm install`, `pnpm package`; tests: `pnpm test`.

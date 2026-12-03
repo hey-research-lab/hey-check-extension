@@ -1,4 +1,4 @@
-import { lookUp, type XrayResult } from './api.ts';
+import { lookUp, type CheckResult } from './api.ts';
 import { ResultCache } from './cache.ts';
 import { tokenAddress } from './chains.ts';
 import { extensionApi } from './ext.ts';
@@ -11,9 +11,9 @@ import { isLookupMessage, type LookupReply } from './messages.ts';
 
 const api = extensionApi();
 const cache = new ResultCache(api.storage?.session);
-const inFlight = new Map<string, Promise<XrayResult>>();
+const inFlight = new Map<string, Promise<CheckResult>>();
 
-async function answer(chainId: 4663 | 8453, address: string, fresh: boolean): Promise<XrayResult> {
+async function answer(chainId: 4663 | 8453, address: string, fresh: boolean): Promise<CheckResult> {
   const key = `${chainId}:${address}`;
   if (fresh) await cache.delete(key);
   else {
@@ -45,7 +45,7 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true;
 });
 
-// The toolbar button brings a closed card back on a page HEY X-Ray reads; anywhere else the message finds no listener.
+// The toolbar button brings a closed card back on a page HEY Check reads; anywhere else the message finds no listener.
 api.action?.onClicked.addListener((tab) => {
-  if (typeof tab.id === 'number') void api.tabs?.sendMessage(tab.id, { type: 'hey-xray/toggle' }).catch(() => undefined);
+  if (typeof tab.id === 'number') void api.tabs?.sendMessage(tab.id, { type: 'hey-check/toggle' }).catch(() => undefined);
 });

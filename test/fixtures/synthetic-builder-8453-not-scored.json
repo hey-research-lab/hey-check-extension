@@ -42,7 +42,7 @@
     "timestamp": "2026-12-02T20:23:47.000Z",
     "kind": "CODE_ACTIVITY",
     "evidence_id": "ship:8feb4afb-acff-43c2-a28a-84091e957eac",
-    "evidence_link": "https://heyresearch.xyz/evidence/ship:8feb4afb-acff-43c2-a28a-84091e957eac?utm_source=hey-xray&utm_medium=partner_api&utm_campaign=builder_card"
+    "evidence_link": "https://heyresearch.xyz/evidence/ship:8feb4afb-acff-43c2-a28a-84091e957eac?utm_source=hey-check-extension&utm_medium=partner_api&utm_campaign=builder_card"
   },
   "meaningful_ships_30d": null,
   "latest_change": {
@@ -87,7 +87,7 @@
     "label": "Not measured on Base yet"
   },
   "badge_url": "https://heyresearch.xyz/badge/gloam.svg",
-  "project_link": "https://heyresearch.xyz/project/example-base-builder?utm_source=hey-xray&utm_medium=partner_api&utm_campaign=builder_card",
+  "project_link": "https://heyresearch.xyz/project/example-base-builder?utm_source=hey-check-extension&utm_medium=partner_api&utm_campaign=builder_card",
   "uniswap_v4_hooks": null,
   "uniswap_v4_hooks_state": "none_listed",
   "hey_status": "UNKNOWN",

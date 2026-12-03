@@ -1,8 +1,8 @@
 {
-  "name": "hey-xray",
+  "name": "hey-check-extension",
   "version": "0.1.0",
   "private": true,
-  "description": "HEY X-Ray: see who's building behind any token. A browser extension that shows HEY Research Lab's builder record on token pages.",
+  "description": "HEY Check: see who's building behind any token. A browser extension that shows HEY Research Lab's builder record on token pages.",
   "license": "MIT",
   "author": "HEY Research Lab",
   "type": "module",

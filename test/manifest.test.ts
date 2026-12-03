@@ -33,7 +33,7 @@ describe('permissions', () => {
 
   it('Firefox gets an add-on id and background scripts; Chrome a service worker', () => {
     const firefox = manifest('firefox', '0.1.0') as { browser_specific_settings: { gecko: { id: string } }; background: unknown };
-    assert.equal(firefox.browser_specific_settings.gecko.id, 'hey-xray@heyresearch.xyz');
+    assert.equal(firefox.browser_specific_settings.gecko.id, 'hey-check@heyresearch.xyz');
     assert.deepEqual(firefox.background, { scripts: ['background.js'] });
     assert.deepEqual(manifest('chrome', '0.1.0')['background'], { service_worker: 'background.js' });
   });

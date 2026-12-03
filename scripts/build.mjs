@@ -45,8 +45,8 @@ if (pack) {
   rmSync(release, { recursive: true, force: true });
   mkdirSync(release);
   const targets = [
-    ['chrome', `hey-xray-chrome-${version}.zip`],
-    ['firefox', `hey-xray-firefox-${version}.xpi`],
+    ['chrome', `hey-check-chrome-${version}.zip`],
+    ['firefox', `hey-check-firefox-${version}.xpi`],
   ];
   for (const [browser, file] of targets) {
     // -X: no extra file attributes; files at the archive's root, as both stores require.

@@ -1,4 +1,4 @@
-import type { XrayResult } from './api.ts';
+import type { CheckResult } from './api.ts';
 
 /**
  * Ten minutes per token. Kept in memory and, where the browser offers it, in session storage (cleared when the browser
@@ -14,12 +14,12 @@ export type SessionStore = {
   remove: (keys: string | string[]) => Promise<void>;
 };
 
-type Entry = { at: number; result: XrayResult };
+type Entry = { at: number; result: CheckResult };
 
 const isEntry = (value: unknown): value is Entry =>
   value !== null && typeof value === 'object' && typeof (value as Entry).at === 'number' && typeof (value as Entry).result === 'object' && (value as Entry).result !== null;
 
-export const cacheable = (result: XrayResult): boolean => result.kind !== 'error';
+export const cacheable = (result: CheckResult): boolean => result.kind !== 'error';
 
 export class ResultCache {
   private readonly memory = new Map<string, Entry>();
@@ -31,7 +31,7 @@ export class ResultCache {
     this.clock = clock;
   }
 
-  async get(key: string): Promise<XrayResult | null> {
+  async get(key: string): Promise<CheckResult | null> {
     const now = this.clock();
     let entry = this.memory.get(key);
     if (!entry && this.session) {
@@ -52,7 +52,7 @@ export class ResultCache {
     return entry.result;
   }
 
-  async set(key: string, result: XrayResult): Promise<void> {
+  async set(key: string, result: CheckResult): Promise<void> {
     if (!cacheable(result)) return;
     const entry: Entry = { at: this.clock(), result };
     this.memory.delete(key);

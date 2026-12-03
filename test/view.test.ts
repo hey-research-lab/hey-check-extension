@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { mergeBuilder, readScan, type BuilderFacts, type XrayResult } from '../src/api.ts';
+import { mergeBuilder, readScan, type BuilderFacts, type CheckResult } from '../src/api.ts';
 import type { ChainId } from '../src/chains.ts';
 import { cardView, chipWords, loadingView, viewText, type CardView } from '../src/view.ts';
 import { FORBIDDEN_WORDS, ROBINHOOD_NAME_DISCLAIMER, WORDS, ago, countedShipsWords, nameNeedsRobinhoodDisclaimer, verifiedOutsideBadge } from '../src/words.ts';
 import { NOW, fixture } from './helpers.ts';
 
 /** The result a reader would get for a saved scan (and builder) answer. */
-function resultFor(name: string, chainId: ChainId = 4663): XrayResult {
+function resultFor(name: string, chainId: ChainId = 4663): CheckResult {
   const scan = fixture(`scan-${chainId}-${name}`) as Record<string, unknown>;
   const address = String(scan['contractAddress']);
   const { result } = readScan(scan, chainId, address);
@@ -20,13 +20,13 @@ function resultFor(name: string, chainId: ChainId = 4663): XrayResult {
   }
 }
 
-function synthetic(scanName: string, builderName: string | null, chainId: ChainId, address: string): XrayResult {
+function synthetic(scanName: string, builderName: string | null, chainId: ChainId, address: string): CheckResult {
   const { result } = readScan(fixture(scanName), chainId, address);
   return builderName && result.kind === 'builder' ? mergeBuilder(result as BuilderFacts, fixture(builderName)) : result;
 }
 
-const ALL: [string, XrayResult][] = [
-  ...['gloam', 'wafermap', 'cyberia', 'darkroute', 'robinhood-dog', 'runecurve', 'verified', 'unknown', 'zero'].map((name): [string, XrayResult] => [name, resultFor(name)]),
+const ALL: [string, CheckResult][] = [
+  ...['gloam', 'wafermap', 'cyberia', 'darkroute', 'robinhood-dog', 'runecurve', 'verified', 'unknown', 'zero'].map((name): [string, CheckResult] => [name, resultFor(name)]),
   ['base-usdc', resultFor('usdc', 8453)],
   ['base-unknown', resultFor('unknown', 8453)],
   ['base-not-scored', synthetic('synthetic-scan-8453-not-scored', 'synthetic-builder-8453-not-scored', 8453, '0x4200000000000000000000000000000000000abc')],
@@ -36,7 +36,7 @@ const ALL: [string, XrayResult][] = [
   ['unavailable', { kind: 'error', reason: 'unavailable' }],
 ];
 
-const view = (result: XrayResult): CardView => {
+const view = (result: CheckResult): CardView => {
   const card = cardView(result, NOW);
   assert.ok(card, 'expected a card');
   return card;

@@ -76,8 +76,8 @@ export function countedShipsWords(n: number | null): string {
 }
 
 export const WORDS = {
-  product: 'HEY X-Ray',
-  regionLabel: 'HEY X-Ray: who is building behind this token',
+  product: 'HEY Check',
+  regionLabel: 'HEY Check: who is building behind this token',
   loading: 'Reading HEY’s record…',
   openOnHey: 'Open on HEY',
   latestShipHead: 'Latest counted ship',
@@ -99,7 +99,7 @@ export const WORDS = {
   invalidAnswer: 'HEY’s answer could not be read.',
   retry: 'Try again',
   minimise: 'Minimise',
-  expand: 'Show HEY X-Ray',
+  expand: 'Show HEY Check',
   close: 'Close',
   footer: 'HEY reports what a team shipped. It says nothing about what a token will do.',
   asOf: 'Record as of',

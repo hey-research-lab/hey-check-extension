@@ -1,4 +1,4 @@
-import { XrayCard } from './card.ts';
+import { CheckCard } from './card.ts';
 import { extensionApi } from './ext.ts';
 import { isToggleMessage, type LookupMessage, type LookupReply } from './messages.ts';
 import { detectTarget, targetKey, type PageSignals, type Target } from './sites.ts';
@@ -17,7 +17,7 @@ const startUrl = location.href;
 
 let current: Target | null = null;
 let closedKey: string | null = null;
-let card: XrayCard | null = null;
+let card: CheckCard | null = null;
 let request = 0;
 
 function signals(): PageSignals {
@@ -53,9 +53,9 @@ function pageTheme(): 'light' | 'dark' | null {
   return null;
 }
 
-function ensureCard(): XrayCard {
+function ensureCard(): CheckCard {
   if (!card) {
-    card = new XrayCard({ onRetry: () => void show(true), onClose: close });
+    card = new CheckCard({ onRetry: () => void show(true), onClose: close });
   }
   card.setTheme(pageTheme());
   if (!card.host.isConnected) document.documentElement.append(card.host);
@@ -79,7 +79,7 @@ async function show(fresh = false): Promise<void> {
   view.render(loadingView());
   let reply: LookupReply;
   try {
-    const message: LookupMessage = { type: 'hey-xray/lookup', chainId: target.chainId, address: target.address, ...(fresh ? { fresh: true } : {}) };
+    const message: LookupMessage = { type: 'hey-check/lookup', chainId: target.chainId, address: target.address, ...(fresh ? { fresh: true } : {}) };
     reply = ((await api.runtime.sendMessage(message)) as LookupReply | undefined) ?? { ok: false };
   } catch {
     reply = { ok: false };

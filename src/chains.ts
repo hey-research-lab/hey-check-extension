@@ -1,5 +1,5 @@
 /**
- * The chains HEY X-Ray asks HEY about. Robinhood Chain (4663) is HEY's home and the default; Base (8453) is opt-in on
+ * The chains HEY Check asks HEY about. Robinhood Chain (4663) is HEY's home and the default; Base (8453) is opt-in on
  * HEY's machine surfaces since 30 Nov 2026 and is asked for only from a Base page.
  */
 export const ROBINHOOD_CHAIN_ID = 4663 as const;
@@ -30,4 +30,4 @@ export function tokenAddress(value: string | null | undefined): string | null {
 export const HEY_ORIGIN = 'https://heyresearch.xyz' as const;
 
 /** The name this extension declares on every call (docs/PARTNERS.md, "Integration label"). */
-export const INTEGRATION = 'hey-xray/1.0' as const;
+export const INTEGRATION = 'hey-check-extension/1.0' as const;

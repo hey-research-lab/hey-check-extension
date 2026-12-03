@@ -30,7 +30,7 @@
     "name": "Example Base Builder"
   },
   "project_url": "https://heyresearch.xyz/project/example-base-builder",
-  "project_link": "https://heyresearch.xyz/project/example-base-builder?utm_source=hey-xray&utm_medium=partner_api&utm_campaign=scan_card",
+  "project_link": "https://heyresearch.xyz/project/example-base-builder?utm_source=hey-check-extension&utm_medium=partner_api&utm_campaign=scan_card",
   "badge_url": "https://heyresearch.xyz/badge/example-base-builder.svg",
   "cta": {
     "label": "See the builder on HEY",

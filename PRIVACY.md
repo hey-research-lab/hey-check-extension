@@ -1,15 +1,15 @@
-# HEY X-Ray privacy policy
+# HEY Check privacy policy
 
 Last updated: 3 December 2026.
 
-HEY X-Ray is a browser extension published by HEY Research Lab. It shows HEY Research Lab's public record of a token's
+HEY Check is a browser extension published by HEY Research Lab. It shows HEY Research Lab's public record of a token's
 builders on DEX Screener, Pons and Blockscout token pages.
 
 ## What leaves your browser
 
-When you open a token page on a site HEY X-Ray covers, the extension sends **the token's contract address and the chain
+When you open a token page on a site HEY Check covers, the extension sends **the token's contract address and the chain
 id** (4663 for Robinhood Chain, 8453 for Base) to `https://heyresearch.xyz`, HEY Research Lab's public API, with the
-label `x-hey-integration: hey-xray/1.0`. Nothing else is sent: no page URL, no referrer, no cookie, no account, no
+label `x-hey-integration: hey-check-extension/1.0`. Nothing else is sent: no page URL, no referrer, no cookie, no account, no
 identifier, no browsing history. On a Blockscout address page, the address is sent only when the page shows it is a
 token contract; an account's address is never sent.
 
