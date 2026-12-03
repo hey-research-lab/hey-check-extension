@@ -24,7 +24,11 @@ const DEX_FIXTURE = readFileSync(join(root, 'test/fixtures/dexscreener-hey-eth.h
 const html = (head, body = '') => `<!doctype html><html><head><meta charset="utf-8"><title>stand-in</title>${head}</head><body style="background:#0b0e11;color:#eee;min-height:100vh">${body}</body></html>`;
 
 const PAGES = {
-  [`https://dexscreener.com/robinhood/${V4_POOL}`]: DEX_FIXTURE,
+  // ...with a pair panel's buttons in the bottom-right corner, in the page's flow (neither fixed nor sticky).
+  [`https://dexscreener.com/robinhood/${V4_POOL}`]: DEX_FIXTURE.replace(
+    '</body>',
+    '<div id="control" style="position:absolute;right:0;top:calc(100vh - 140px);width:360px;height:120px;display:grid;gap:6px;padding:8px"><button>Watchlist</button><button>Alerts</button><a class="chakra-link chakra-button" href="#">Trade on Uniswap</a></div></body>',
+  ),
   // A "verify you are human" check fixed in the bottom-right corner, as Pons shows one.
   [`https://ponsfamily.com/launchpad/${GLOAM}`]: html('', '<div id="control" style="position:fixed;right:16px;bottom:20px;width:300px;height:65px;background:#fff;border:1px solid #ccc"><iframe title="check" srcdoc="<p>Verify you are human</p>" style="width:100%;height:100%;border:0"></iframe></div>'),
   [`https://robinhoodchain.blockscout.com/address/${UNKNOWN}`]: html('', '<p>an account page</p>'),

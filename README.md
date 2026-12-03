@@ -18,9 +18,10 @@ project is still shipping, what it shipped last, and how HEY knows.
 | Pons | `ponsfamily.com/launchpad/<token>` | Robinhood Chain |
 | Blockscout | `robinhoodchain.blockscout.com` and `base.blockscout.com`: `/token/<address>`, and `/address/<address>` only when the page links that address's token page | Robinhood Chain or Base |
 
-The card never sits on the page's own controls. It looks for the page's fixed or sticky elements and iframes where it
-would go (a cookie banner, a chat bubble, a "verify you are human" check) and moves to the other bottom corner or above
-them; with no free spot it waits as a small pill you can open. Minimising is remembered per site.
+The card never sits on the page's own controls. Where it would go, it looks for the page's buttons, fields and tabs,
+and for fixed or sticky elements and iframes (a cookie banner, a chat bubble, a "verify you are human" check); it moves
+to the other bottom corner or above them, and with no free spot it waits as a small pill you can open. A spot once
+chosen is kept while the page scrolls. Minimising is remembered per site.
 
 Robinhood Chain is the default. On a page it cannot read for sure (a list, a transaction, an account, another chain),
 it shows nothing: a card about the wrong contract would be worse than none.

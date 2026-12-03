@@ -1,6 +1,6 @@
 # Chrome Web Store listing: HEY Check
 
-Package: `release/hey-check-chrome-0.1.0.zip` (`pnpm package`).
+Package: `release/hey-check-chrome-0.1.1.zip` (`pnpm package`).
 
 ## Store listing
 

@@ -1,7 +1,7 @@
 import { CheckCard } from './card.ts';
 import { extensionApi } from './ext.ts';
 import { isToggleMessage, type LookupMessage, type LookupReply } from './messages.ts';
-import { choosePlacement, isOverlayRect, type Rect } from './placement.ts';
+import { cardRect, choosePlacement, isOverlayRect, type Placement, type Rect } from './placement.ts';
 import { detectTarget, embeddedPairsIn, targetKey, type PageSignals, type Target } from './sites.ts';
 import { cardView, loadingView } from './view.ts';
 
@@ -44,6 +44,7 @@ void api.storage?.local
 function rememberMinimised(minimised: boolean): void {
   openedByReader = !minimised;
   rememberedMinimised = minimised;
+  held = null;
   void api.storage?.local?.set({ [MINIMISED_KEY]: minimised }).catch(() => undefined);
   place();
 }
@@ -75,39 +76,98 @@ function overlayOf(node: Element, seen: Map<Element, Element | null>): Element |
   return found;
 }
 
-/** The page's own controls a rectangle would cover, sampled on a 5 × 5 grid. */
-function probe(rect: Rect): Rect[] {
+/**
+ * The page's interactive controls: buttons, form fields, tabs and links drawn as buttons. Plain text links are not
+ * counted, so a page of links (an explorer's table) still has room for the card.
+ */
+const CONTROL_SELECTOR = [
+  'button',
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  'summary',
+  '[role="button"]',
+  '[role="tab"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="menuitem"]',
+  '[role="combobox"]',
+  '[contenteditable="true"]',
+  'a[class*="button" i]',
+  'a[class*="btn" i]',
+].join(',');
+
+const toRect = (box: DOMRect): Rect => ({ left: box.left, top: box.top, width: box.width, height: box.height });
+
+/**
+ * What a rectangle would cover: the page's fixed or sticky elements and iframes (sampled 5 × 5), and, with
+ * `controls`, the page's own interactive controls under it (sampled about every 24 px, the topmost element only).
+ */
+function probeWith(rect: Rect, controls: boolean): Rect[] {
   const host = card?.host;
   const view = viewport();
   const seen = new Map<Element, Element | null>();
   const hits = new Map<Element, Rect>();
+  const inView = (x: number, y: number) => x >= 0 && y >= 0 && x < view.width && y < view.height;
   for (let i = 0; i < 5; i += 1) {
     for (let j = 0; j < 5; j += 1) {
       const x = rect.left + ((i + 0.5) * rect.width) / 5;
       const y = rect.top + ((j + 0.5) * rect.height) / 5;
-      if (x < 0 || y < 0 || x >= view.width || y >= view.height) continue;
+      if (!inView(x, y)) continue;
       for (const el of document.elementsFromPoint(x, y)) {
         if (host && (el === host || host.contains(el))) continue;
         const overlay = overlayOf(el, seen);
         if (!overlay || hits.has(overlay)) continue;
-        const box = overlay.getBoundingClientRect();
-        const box2 = { left: box.left, top: box.top, width: box.width, height: box.height };
-        if (isOverlayRect(box2, view)) hits.set(overlay, box2);
+        const box = toRect(overlay.getBoundingClientRect());
+        if (isOverlayRect(box, view)) hits.set(overlay, box);
+      }
+    }
+  }
+  if (controls) {
+    const cols = Math.max(2, Math.ceil(rect.width / 40));
+    const rows = Math.max(2, Math.ceil(rect.height / 24));
+    for (let i = 0; i < cols; i += 1) {
+      for (let j = 0; j < rows; j += 1) {
+        const x = rect.left + ((i + 0.5) * rect.width) / cols;
+        const y = rect.top + ((j + 0.5) * rect.height) / rows;
+        if (!inView(x, y)) continue;
+        const top = document.elementsFromPoint(x, y).find((el) => !(host && (el === host || host.contains(el))));
+        const control = top?.closest(CONTROL_SELECTOR);
+        if (!control || hits.has(control)) continue;
+        const box = toRect(control.getBoundingClientRect());
+        if (isOverlayRect(box, view)) hits.set(control, box);
       }
     }
   }
   return [...hits.values()];
 }
 
+/** The spot chosen for this card, kept while no fixed control or iframe arrives on it (scrolling content never moves it). */
+let held: { placement: Placement; minimised: boolean; width: number; height: number } | null = null;
+
 function place(): void {
   if (!card || !card.host.isConnected) return;
   const view = viewport();
-  let placement = choosePlacement(view, card.size(), probe);
+  const size = card.size();
+  if (
+    held &&
+    held.minimised === card.isMinimised &&
+    Math.abs(held.width - size.width) < 2 &&
+    Math.abs(held.height - size.height) < 2 &&
+    probeWith(cardRect(view, size, held.placement.side, held.placement.bottom), false).length === 0
+  ) {
+    card.place(held.placement);
+    return;
+  }
+  const full = (rect: Rect) => probeWith(rect, true);
+  let placement = choosePlacement(view, size, full);
   if (placement.covers && !card.isMinimised && !openedByReader) {
     card.setMinimised(true);
-    placement = choosePlacement(view, card.size(), probe);
+    placement = choosePlacement(view, card.size(), full);
   }
   card.place(placement);
+  const now = card.size();
+  held = { placement, minimised: card.isMinimised, width: now.width, height: now.height };
 }
 
 /** DEX Screener's embedded pair data, read once per address of the page (the scripts are large). */
@@ -202,6 +262,7 @@ async function show(fresh = false): Promise<void> {
   if (!target) return;
   const mine = (request += 1);
   const view = ensureCard();
+  held = null;
   if (!fresh) {
     openedByReader = false;
     view.setMinimised(rememberedMinimised);
@@ -276,4 +337,11 @@ setInterval(() => {
   keepAttached();
   place();
 }, 1000);
-addEventListener('resize', () => place(), { passive: true });
+addEventListener(
+  'resize',
+  () => {
+    held = null;
+    place();
+  },
+  { passive: true },
+);
