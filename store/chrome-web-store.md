@@ -17,29 +17,30 @@ See who’s building behind any token.
 
 HEY Check answers one question on the token page you already have open: is anyone still building this?
 
-Open a token on DEX Screener, Pons or Blockscout, and a small card shows HEY Research Lab’s public record of the
-project behind it:
+Open a token on a supported page and a small card shows HEY Research Lab's public record of the project behind it:
 
-• its activity status in HEY’s words: Shipping, Active, Quiet, Dormant, or Not measured with the reason
+• its activity status: Shipping, Active, Quiet, Dormant, or Not measured with the reason
 • the latest counted ship, how long ago it was, and a link to its evidence
 • how many counted ships HEY recorded in the last 30 days
-• whether the project’s own site names this contract
+• whether the project's own site names this contract
 • Open on HEY, for the full timeline and every source
 
-When HEY has no page for a token, the card says so (a statement about HEY’s index, not about the token) and links to
-HEY Scan. When HEY does not tie a token to a project, the card never lends it that project’s building.
+When HEY has no page for a token, the card says so (a statement about HEY's index, not about the token) and links to
+HEY Scan. When HEY does not tie a token to a project, the card never lends it that project's building.
 
-Works on Robinhood Chain and Base pages: dexscreener.com/robinhood and /base, ponsfamily.com launchpad pages, and the
-robinhoodchain.blockscout.com and base.blockscout.com explorers.
+Supported pages: DEX Screener token pages, the Pons launchpad, and Blockscout explorers for Robinhood Chain and Base.
 
 What it never shows: price, valuation, liquidity, volume, holders, scores or verdicts. Building says nothing about what
-a token will do, and this is not investment advice. A figure HEY did not measure reads “Not measured”, never 0.
+a token will do, and this is not investment advice. A figure HEY did not measure reads "Not measured", never 0.
 
 Private by design: only the token address and chain id are sent, to heyresearch.xyz and nowhere else. No tracking, no
-analytics, no account, no cookies. Answers are cached for ten minutes in session storage.
+analytics, no account, no cookies.
 
-HEY Research Lab is independent and is not affiliated with or endorsed by Robinhood, Base, Coinbase, DEX Screener,
-Pons or Blockscout. Open source under the MIT license. The browser companion of the hey-check command-line tool.
+HEY Research Lab is an independent research project, not affiliated with the sites it works on. Open source under the
+MIT license.
+
+Rejected on 4 Dec 2026 as keyword spam for listing six brand names in one affiliation sentence; each site is now named
+once, where the card works, and the affiliation line names none.
 
 **Icon:** `assets/icons/icon-128.png`
 

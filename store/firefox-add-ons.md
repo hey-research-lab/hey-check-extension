@@ -39,8 +39,7 @@ token will do, and this is not investment advice. A figure HEY did not measure r
 Only the token address and chain id leave your browser, to heyresearch.xyz. No tracking, analytics, account or
 cookies; answers are cached for ten minutes in session storage.
 
-HEY Research Lab is independent and is not affiliated with or endorsed by Robinhood, Base, Coinbase, DEX Screener,
-Pons or Blockscout. Open source, MIT. The browser companion of the hey-check command-line tool.
+HEY Research Lab is an independent research project, not affiliated with the sites it works on. Open source, MIT. The browser companion of the hey-check command-line tool.
 
 **Homepage:** https://heyresearch.xyz
 
