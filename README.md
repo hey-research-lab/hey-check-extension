@@ -8,6 +8,9 @@ anyone building it, and what did they ship? When you open a token page on DEX Sc
 extension shows one small card with HEY Research Lab's public record of the builders behind that token: whether the
 project is still shipping, what it shipped last, and how HEY knows.
 
+**Status:** in review on the Chrome Web Store and Firefox Add-ons. Until it is listed, you can
+[try it unpacked](#try-it-unpacked).
+
 ![HEY Check on an example token page](store/screenshots/1-verified-builder-light.png)
 
 ## Where it works
@@ -114,7 +117,8 @@ contract, a token carrying a published project's ticker). Node 22.18 or later ru
 
 ## Store listings
 
-`store/chrome-web-store.md` and `store/firefox-add-ons.md` hold the listing text and the privacy answers.
+`store/chrome-web-store.md` and `store/firefox-add-ons.md` hold the listing text and the privacy answers. Both
+listings are in review.
 
 ## License
 
